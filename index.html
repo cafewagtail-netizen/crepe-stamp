@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>クレープ制覇への道｜お試しチャレンジ</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --card: #ffffff;
+      --ink: #4a3424;
+      --muted: #8c735f;
+      --accent: #e56d25;
+      --accent-soft: #fff1e6;
+      --gold: #f39c12;
+      --ok: #27ae60;
+      --ok-soft: #e8f8f0;
+      --line: #eedecf;
+      --stamp-bg: #fffbf5;
+      --stamp-done: #ffe8d6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(#eedecf 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 16px 14px 48px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    
+    /* ヘッダー・ロゴ */
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 10px;
+    }
+    .header-img {
+      width: 140px;
+      height: auto;
+      margin: 0 auto 8px;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(140, 115, 95, 0.15));
+    }
+    .badge-top {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.75rem;
+      padding: 3px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 4px rgba(229, 109, 37, 0.2);
+    }
+    h1 {
+      font-size: 1.45rem;
+      margin: 6px 0 2px;
+      color: #5c381c;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 0;
+    }
+
+    /* メインカード */
+    .card {
+      background: var(--card);
+      border: 2px solid #ecd8c5;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px rgba(115, 85, 60, 0.06);
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -4px; left: -4px; right: -4px; bottom: -4px;
+      border: 1px dashed #c4a485;
+      border-radius: 24px;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* プログレスバー・称号 */
+    .progress-section {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .title-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff8f0;
+      border: 1px solid #f3d9bf;
+      color: #b05114;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .bar-wrap {
+      background: #f0e6dc;
+      border-radius: 999px;
+      height: 18px;
+      overflow: hidden;
+      margin: 4px 0 8px;
+      border: 2px solid #fff;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9e42, var(--accent));
+      border-radius: 999px;
+      transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .stat-text {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #63432a;
+    }
+
+    /* トースト通知 */
+    .toast {
+      background: #fff5eb;
+      color: #d35400;
+      border: 2px solid #f5cba7;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: bold;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
+      text-align: center;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .toast.show { display: block; }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* スタンプカード（グリッド） */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 4px 0;
+    }
+    .stamp-item {
+      background: var(--stamp-bg);
+      border: 2px dashed #d9c4b0;
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .stamp-item.done {
+      background: var(--stamp-done);
+      border: 2px solid #f2994a;
+      box-shadow: 0 4px 10px rgba(242, 153, 74, 0.12);
+    }
+    .stamp-mark {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #e6ded6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: #9c8470;
+      border: 2px dotted #c9b4a0;
+      transition: all 0.3s ease;
+    }
+    .stamp-item.done .stamp-mark {
+      background: #ff761b;
+      color: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 8px rgba(255, 118, 27, 0.3);
+      animation: stampPunch 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+    }
+    @keyframes stampPunch {
+      0% { transform: scale(2); opacity: 0; }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .item-name {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #4a301a;
+      margin-bottom: 4px;
+    }
+    .item-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stamp-item.done .item-date {
+      color: #b85715;
+    }
+
+    /* フッター・補助機能 */
+    .footer-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+      margin: 16px 0 8px;
+    }
+    details {
+      margin-top: 10px;
+      background: #f7f0e8;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+    summary {
+      font-weight: bold;
+      color: #7a5f4a;
+      cursor: pointer;
+      outline: none;
+    }
+    .row { display: flex; gap: 8px; margin: 8px 0; }
+    button {
+      flex: 1;
+      font: inherit;
+      font-weight: bold;
+      font-size: 0.78rem;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #d4c0ae;
+      background: #fff;
+      color: #5c4533;
+      cursor: pointer;
+    }
+    button:active { background: #fdfaf5; }
+    textarea {
+      width: 100%;
+      height: 60px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      border: 1px solid #d4c0ae;
+      padding: 6px;
+      margin-top: 4px;
+      resize: none;
+    }
+
+    /* 紙吹雪エフェクト */
+    .confetti {
+      position: fixed;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- ヘッダー -->
+    <div class="header">
+      <img src="rogo0.jpg" alt="クレープ" class="header-img" />
+      <span class="badge-top">移動販売限定 チャレンジ</span>
+      <h1>クレープ制覇への道</h1>
+      <p class="sub">めざせ４種制覇！</p>
+    </div>
+
+    <!-- 進捗カード -->
+    <div class="card">
+      <div class="progress-section">
+        <div class="title-banner" id="titleText">称号：はじまりの一歩 🐣</div>
+        <div class="bar-wrap"><div class="bar" id="progressBar"></div></div>
+        <div class="stat-text" id="progressText">0 / 4 達成（0%）</div>
+      </div>
+    </div>
+
+    <!-- 達成通知トースト -->
+    <div class="toast" id="toast"></div>
+
+    <!-- スタンプ台紙 -->
+    <div class="card" style="padding: 14px;">
+      <div class="stamp-grid" id="stampGrid"></div>
+    </div>
+
+    <!-- 案内・控え -->
+    <p class="footer-note">
+      ※記録はブラウザに保存されます。<br />
+      iPhoneはSafariで開き「ホーム画面に追加」がおすすめです。
+    </p>
+
+    <details>
+      <summary>控えを保存・復元する（機種変更時など）</summary>
+      <div class="row">
+        <button type="button" id="exportBtn">控えコードをコピー</button>
+        <button type="button" id="importBtn">控えから復元</button>
+      </div>
+      <textarea id="backupArea" placeholder="ここに控えコードが表示されます。復元時は貼り付けて「復元」を押してください。"></textarea>
+    </details>
+  </div>
+
+  <script>
+    // 店舗用：QRコード生成時のURL早見表（お客様画面には表示されません）
+    // チョコバナナ      : URL?add=choco_banana
+    // キャラメルバナナ  : URL?add=caramel_banana
+    // 小倉             : URL?add=ogura
+    // シュガーバター    : URL?add=sugar_butter
+
+    const MENUS = [
+      { id: "choco_banana", name: "チョコバナナ", emoji: "🍌" },
+      { id: "caramel_banana", name: "キャラメルバナナ", emoji: "🍯" },
+      { id: "ogura", name: "小倉（あんこ）", emoji: "🫘" },
+      { id: "sugar_butter", name: "シュガーバター", emoji: "🧈" }
+    ];
+
+    const STORAGE_KEY = "crepe_conquest_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { unlocked: {} };
+        const parsed = JSON.parse(raw);
+        return { unlocked: parsed.unlocked && typeof parsed.unlocked === "object" ? parsed.unlocked : {} };
+      } catch {
+        return { unlocked: {} };
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getTitle(count, total) {
+      if (count === 0) return "称号：はじまりの一歩 🐣";
+      if (count === 1) return "称号：クレープ入門生 🥞";
+      if (count === 2) return "称号：半分突破！常連の風格 ✨";
+      if (count === 3) return "称号：あと一歩で全制覇！🔥";
+      return "称号：wagtailマスター（仮）！ 👑";
+    }
+
+    // 紙吹雪エフェクト
+    function spawnConfetti() {
+      const colors = ["#ff761b", "#ffbe53", "#ff7676", "#2ecc71", "#3498db", "#9b59b6"];
+      for (let i = 0; i < 60; i++) {
+        setTimeout(() => {
+          const c = document.createElement("div");
+          c.className = "confetti";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.top = "-10px";
+          c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          c.style.width = c.style.height = (Math.random() * 6 + 6) + "px";
+          c.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
+          c.style.transform = `rotate(${Math.random() * 360}deg)`;
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 3500);
+        }, i * 30);
+      }
+    }
+
+    function applyQueryUnlock(state) {
+      const params = new URLSearchParams(window.location.search);
+      const addId = params.get("add");
+      if (!addId) return null;
+
+      const menu = MENUS.find(m => m.id === addId);
+      if (!menu) return "お探しのメニューが見つかりませんでした。";
+
+      const already = Boolean(state.unlocked[addId]);
+      state.unlocked[addId] = state.unlocked[addId] || new Date().toISOString().slice(0, 10);
+      saveState(state);
+
+      // URLクエリを消して履歴重複防止
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, "", cleanUrl);
+
+      if (!already) {
+        spawnConfetti();
+        return `🎉「${menu.name}」スタンプをゲットしました！`;
+      }
+      return `✨「${menu.name}」はすでに達成済みです！`;
+    }
+
+    function render(state, message) {
+      const toast = document.getElementById("toast");
+      if (message) {
+        toast.innerHTML = message;
+        toast.classList.add("show");
+        setTimeout(() => { toast.classList.remove("show"); }, 5000);
+      }
+
+      const total = MENUS.length;
+      const doneCount = MENUS.filter(m => Boolean(state.unlocked[m.id])).length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressText").textContent = `${doneCount} / ${total} 達成（${pct}%）`;
+      document.getElementById("titleText").textContent = getTitle(doneCount, total);
+
+      const grid = document.getElementById("stampGrid");
+      grid.innerHTML = MENUS.map(m => {
+        const date = state.unlocked[m.id];
+        return `
+          <div class="stamp-item ${date ? "done" : ""}">
+            <div class="stamp-mark">
+              ${date ? "✨" : m.emoji}
+            </div>
+            <div class="item-name">${m.name}</div>
+            <div class="item-date">${date ? `達成: ${date.replace(/-/g, "/")}` : "未スタンプ"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const state = loadState();
+    const msg = applyQueryUnlock(state);
+    render(state, msg);
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      document.getElementById("backupArea").value = code;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("控えコードをコピーしました！");
+      }).catch(() => {
+        alert("テキストエリアのコードをコピーしてください。");
+      });
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      const text = document.getElementById("backupArea").value.trim();
+      if (!text) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(text))));
+        if (!decoded.unlocked || typeof decoded.unlocked !== "object") throw new Error();
+        state.unlocked = { ...state.unlocked, ...decoded.unlocked };
+        saveState(state);
+        render(state, "✨ 控えからスタンプを復元しました！");
+      } catch {
+        alert("コードが正しくありません。");
+      }
+    });
+  </script>
+</body>
+</html>
